@@ -204,11 +204,56 @@
     letter-spacing:0.05em;
   }
 
-  @media (max-width:480px){
-    header.top h1{font-size:24px;}
+  /* Tablet & Medium Screens */
+  @media (max-width:768px){
+    body{padding:20px 14px 60px;}
+    header.top{flex-direction:column; align-items:flex-start;}
+    header.top h1{font-size:26px;}
+    header.top .count-badge{width:100%; text-align:center; margin-top:10px;}
+    .control-bar{flex-direction:column; gap:10px;}
     .score-display{margin-left:0; width:100%; text-align:center;}
     select#moduleSelect{min-width:0; width:100%;}
-    .control-bar{flex-direction:column; align-items:stretch;}
+    button#resetBtn{width:100%;}
+    .q-card{padding:14px 16px;}
+    .q-text{font-size:16px;}
+    .opt{font-size:14px; padding:8px 10px;}
+  }
+
+  /* Small Phones */
+  @media (max-width:480px){
+    body{padding:16px 12px 50px; font-size:14px;}
+    .wrap{padding:0;}
+    header.top{flex-direction:column; align-items:flex-start; gap:8px; border-bottom:2px solid var(--ink);}
+    header.top .label{font-size:10px;}
+    header.top h1{font-size:22px; margin:0;}
+    header.top .count-badge{font-size:11px; padding:5px 8px; width:100%; text-align:center; margin-top:8px;}
+    .control-bar{flex-direction:column; gap:8px; padding:12px; border:1px solid var(--rule);}
+    .control-bar label{font-size:11px;}
+    select#moduleSelect{font-size:13px; padding:7px 8px; min-width:0; width:100%;}
+    button#resetBtn{font-size:11px; padding:8px 12px; width:100%;}
+    .score-display{font-size:12px; padding:6px 10px; margin-left:0; width:100%; text-align:center;}
+    .q-card{padding:12px 14px; margin-bottom:14px;}
+    .q-num{font-size:10px;}
+    .q-text{font-size:15px; margin:4px 0 10px;}
+    .options{gap:6px;}
+    .opt{font-size:13px; padding:7px 10px; gap:8px;}
+    .opt .tag{font-size:11px; width:14px;}
+    .feedback{font-size:11px; padding:6px 8px; margin-top:8px;}
+    footer.bottom{font-size:10px; margin-top:30px;}
+    #emptyState{font-size:12px; padding:40px 15px;}
+  }
+
+  /* Extra Small Phones */
+  @media (max-width:360px){
+    body{padding:12px 10px 40px; font-size:13px;}
+    header.top h1{font-size:20px;}
+    header.top .count-badge{font-size:10px; padding:4px 6px;}
+    .control-bar{padding:10px; gap:6px;}
+    select#moduleSelect{font-size:12px; padding:6px 6px;}
+    button#resetBtn{font-size:10px; padding:6px 10px;}
+    .q-card{padding:10px 12px;}
+    .q-text{font-size:14px;}
+    .opt{font-size:12px; padding:6px 8px; gap:6px;}
   }
 </style>
 </head>
@@ -241,7 +286,7 @@
 <script>
 /* ===================== MCQ DATA (module-wise) ===================== */
 const quizData = {
-  "Module 1: Introduction to Artificial Intelligence": [
+  "Module 1": [
     {q:"Artificial Intelligence is the science of:", options:["Cooking food","Making machines perform tasks requiring human intelligence","Database management","Networking"], answer:1},
     {q:"The primary goal of AI is:", options:["Replace all humans","Simulate intelligent behavior in machines","Increase hardware cost","Design websites"], answer:1},
     {q:"AI attempts to make machines:", options:["Sleep","Think and act intelligently","Consume energy","Store only data"], answer:1},
@@ -277,7 +322,7 @@ const quizData = {
     {q:"AI can support environmental conservation through:", options:["Wildlife monitoring","Pollution tracking","Climate analysis","All of these"], answer:3}
   ],
 
-  "Module 2: Intelligent Agents and Logic-Based Thinking": [
+  "Module 2": [
     {q:"An intelligent system is one that:", options:["Stores data only","Performs tasks requiring intelligence","Prints documents","Repairs hardware"], answer:1},
     {q:"The primary characteristic of an intelligent system is:", options:["Memory size","Learning and reasoning ability","Screen resolution","Network speed"], answer:1},
     {q:"Which of the following is an intelligent system?", options:["Calculator","AI Chatbot","Keyboard","Mouse"], answer:1},
@@ -326,7 +371,7 @@ const quizData = {
     {q:"Expert systems commonly use:", options:["Inference Engine","Printer","Scanner","Router"], answer:0}
   ],
 
-  "Module 3: Overview of AI Branches and Perception": [
+  "Module 3": [
     {q:"Machine Learning is a subset of:", options:["Networking","Artificial Intelligence","Operating System","Compiler Design"], answer:1},
     {q:"Machine Learning enables computers to:", options:["Learn from data","Assemble hardware","Design circuits","Manage networks"], answer:0},
     {q:"Which of the following is a Machine Learning application?", options:["Spam detection","Weather prediction","Recommendation systems","All of these"], answer:3},
@@ -374,7 +419,7 @@ const quizData = {
     {q:"The future of AI emphasizes:", options:["Collaboration with humans","Human elimination","No human involvement","Hardware manufacturing"], answer:0}
   ],
 
-  "Module 4: Basics of Machine Learning": [
+  "Module 4": [
     {q:"Machine Learning is a subset of:", options:["Operating System","Artificial Intelligence","Compiler Design","Database Management"], answer:1},
     {q:"Machine Learning enables computers to:", options:["Learn from data","Manufacture hardware","Assemble computers","Manage networks"], answer:0},
     {q:"The main objective of Machine Learning is:", options:["Increase memory","Learn patterns from data","Design CPUs","Build databases"], answer:1},
@@ -412,7 +457,7 @@ const quizData = {
     {q:"Decision Trees are useful because they are:", options:["Easy to interpret","Invisible","Random","Complex"], answer:0}
   ],
 
-  "Module 5: Applications and Ethics of AI": [
+  "Module 5": [
     {q:"Robotics combined with AI helps machines:", options:["Sleep","Perform intelligent tasks","Eat food","Store files"], answer:1},
     {q:"Industrial robots are mainly used for:", options:["Entertainment","Manufacturing automation","Agriculture only","Sports"], answer:1},
     {q:"AI-enabled robots can:", options:["Learn from data","Adapt to environments","Make decisions","All of these"], answer:3},
