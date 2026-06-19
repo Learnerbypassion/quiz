@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI MCQ Quiz — Module-wise Practice</title>
+<style>
+  :root{
+    --ink:#1b1f23;
+    --paper:#fbf8f2;
+    --paper-dim:#f1ece1;
+    --rule:#d8cfba;
+    --accent:#1c5d4a;
+    --accent-soft:#dcebe4;
+    --wrong:#9c3b2e;
+    --wrong-soft:#f6e1dc;
+    --mono: 'Courier New', Courier, monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height:1.5;
+    padding:24px 16px 80px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  header.top{
+    border-bottom:3px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:24px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  header.top .label{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+  header.top h1{
+    margin:4px 0 0;
+    font-size:30px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  header.top .count-badge{
+    font-family:var(--mono);
+    font-size:12px;
+    background:var(--ink);
+    color:var(--paper);
+    padding:6px 10px;
+    white-space:nowrap;
+  }
+
+  .control-bar{
+    display:flex;
+    gap:14px;
+    align-items:center;
+    flex-wrap:wrap;
+    background:var(--paper-dim);
+    border:1px solid var(--rule);
+    padding:16px;
+    margin-bottom:22px;
+  }
+  .control-bar label{
+    font-family:var(--mono);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:#5a5346;
+  }
+  select#moduleSelect{
+    font-family:var(--mono);
+    font-size:14px;
+    padding:8px 10px;
+    border:1px solid var(--ink);
+    background:var(--paper);
+    color:var(--ink);
+    min-width:260px;
+  }
+  .score-display{
+    margin-left:auto;
+    font-family:var(--mono);
+    font-size:13px;
+    border:1px dashed var(--accent);
+    padding:7px 12px;
+    color:var(--accent);
+    font-weight:bold;
+  }
+  button#resetBtn{
+    font-family:var(--mono);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:9px 14px;
+    cursor:pointer;
+  }
+  button#resetBtn:hover{background:var(--accent);}
+  button#resetBtn:active{transform:translateY(1px);}
+
+  #emptyState{
+    text-align:center;
+    padding:60px 20px;
+    color:#8a8270;
+    font-family:var(--mono);
+    font-size:13px;
+    border:1px dashed var(--rule);
+  }
+
+  .q-card{
+    border:1px solid var(--rule);
+    background:#fffefb;
+    margin-bottom:18px;
+    padding:18px 20px 16px;
+    position:relative;
+  }
+  .q-num{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--accent);
+    letter-spacing:0.1em;
+  }
+  .q-text{
+    font-size:17px;
+    font-weight:700;
+    margin:6px 0 14px;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    text-align:left;
+    width:100%;
+    border:1px solid var(--rule);
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Georgia,serif;
+    font-size:15px;
+    padding:9px 12px;
+    cursor:pointer;
+    transition:background 0.12s ease, border-color 0.12s ease;
+  }
+  .opt:hover:not(:disabled){
+    border-color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .opt:disabled{cursor:default;}
+  .opt .tag{
+    font-family:var(--mono);
+    font-size:12px;
+    color:#8a8270;
+    flex-shrink:0;
+    width:16px;
+  }
+  .opt.selected-correct{
+    background:var(--accent-soft);
+    border-color:var(--accent);
+  }
+  .opt.selected-correct .tag{color:var(--accent);}
+  .opt.selected-wrong{
+    background:var(--wrong-soft);
+    border-color:var(--wrong);
+  }
+  .opt.selected-wrong .tag{color:var(--wrong);}
+  .opt.reveal-correct{
+    border-color:var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .feedback{
+    margin-top:12px;
+    font-family:var(--mono);
+    font-size:12.5px;
+    padding:8px 10px;
+    border-left:3px solid var(--accent);
+    background:var(--accent-soft);
+  }
+  .feedback.wrong{
+    border-left-color:var(--wrong);
+    background:var(--wrong-soft);
+  }
+
+  footer.bottom{
+    margin-top:40px;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:11px;
+    color:#a39c8a;
+    letter-spacing:0.05em;
+  }
+
+  @media (max-width:480px){
+    header.top h1{font-size:24px;}
+    .score-display{margin-left:0; width:100%; text-align:center;}
+    select#moduleSelect{min-width:0; width:100%;}
+    .control-bar{flex-direction:column; align-items:stretch;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="label">AI &mdash; Module-wise Practice</div>
+      <h1>MCQ Self-Test</h1>
+    </div>
+    <div class="count-badge" id="totalBadge">194 questions / 5 modules</div>
+  </header>
+
+  <div class="control-bar">
+    <label for="moduleSelect">Module</label>
+    <select id="moduleSelect">
+      <option value="">-- Select a module --</option>
+    </select>
+    <button id="resetBtn">Reset Quiz</button>
+    <div class="score-display" id="scoreDisplay">Score: 0 / 0</div>
+  </div>
+
+  <div id="emptyState">Pick a module above to start practicing.</div>
+  <div id="quizContainer"></div>
+
+  <footer class="bottom">Click an option once per question &middot; correct answer is always revealed</footer>
+</div>
+
+<script>
+/* ===================== MCQ DATA (module-wise) ===================== */
+const quizData = {
+  "Module 1: Introduction to Artificial Intelligence": [
+    {q:"Artificial Intelligence is the science of:", options:["Cooking food","Making machines perform tasks requiring human intelligence","Database management","Networking"], answer:1},
+    {q:"The primary goal of AI is:", options:["Replace all humans","Simulate intelligent behavior in machines","Increase hardware cost","Design websites"], answer:1},
+    {q:"AI attempts to make machines:", options:["Sleep","Think and act intelligently","Consume energy","Store only data"], answer:1},
+    {q:"Which of the following is NOT a goal of AI?", options:["Reasoning","Learning","Decision making","Manufacturing CPUs"], answer:3},
+    {q:"AI mainly focuses on:", options:["Intelligent problem solving","Hardware repair","Network cabling","Computer assembly"], answer:0},
+    {q:'The term "Artificial Intelligence" was coined by:', options:["Alan Turing","John McCarthy","Marvin Minsky","Charles Babbage"], answer:1},
+    {q:"AI was officially introduced at:", options:["Dartmouth Conference","Harvard Conference","Oxford Conference","MIT Workshop"], answer:0},
+    {q:"The Dartmouth Conference was held in:", options:["1945","1950","1956","1965"], answer:2},
+    {q:"Who proposed the Turing Test?", options:["John McCarthy","Alan Turing","Simon","Newell"], answer:1},
+    {q:"Deep Blue defeated:", options:["Magnus Carlsen","Bobby Fischer","Garry Kasparov","Viswanathan Anand"], answer:2},
+    {q:"AlphaGo defeated:", options:["Garry Kasparov","Lee Sedol","Magnus Carlsen","Anand"], answer:1},
+    {q:"AI Winter refers to:", options:["Growth of AI","Decline in AI funding and interest","Robot failure","AI hardware design"], answer:1},
+    {q:"AI designed for one specific task is:", options:["General AI","Narrow AI","Super AI","Hybrid AI"], answer:1},
+    {q:"Present-day AI systems mostly belong to:", options:["General AI","Super AI","Narrow AI","Conscious AI"], answer:2},
+    {q:"Artificial General Intelligence (AGI) refers to:", options:["Task-specific intelligence","Human-level intelligence","Database intelligence","Network intelligence"], answer:1},
+    {q:"AI that exceeds human intelligence is called:", options:["Narrow AI","Weak AI","Super AI","Reactive AI"], answer:2},
+    {q:"Which AI type currently does NOT exist?", options:["Narrow AI","General AI","Recommendation System","Face Recognition System"], answer:1},
+    {q:"Siri and Alexa are examples of:", options:["Narrow AI","General AI","Super AI","Self-aware AI"], answer:0},
+    {q:"Humans possess:", options:["Emotions","Intuition","Common sense","All of these"], answer:3},
+    {q:"AI primarily learns through:", options:["Emotions","Experience only","Data","Dreams"], answer:2},
+    {q:"Which is faster in calculations?", options:["Human","AI","Both equal","None"], answer:1},
+    {q:"AI lacks:", options:["Processing power","Memory","True emotions","Data"], answer:2},
+    {q:"Human intelligence is:", options:["Flexible","Adaptive","Context-aware","All of these"], answer:3},
+    {q:"AI is best described as:", options:["Biological intelligence","Computational intelligence","Emotional intelligence","Social intelligence"], answer:1},
+    {q:"AI is used in healthcare for:", options:["Disease diagnosis","Medical imaging","Drug discovery","All of these"], answer:3},
+    {q:"AI-based recommendation systems are commonly used by:", options:["Netflix","Amazon","YouTube","All of these"], answer:3},
+    {q:"AI in transportation helps in:", options:["Route optimization","Autonomous driving","Traffic management","All of these"], answer:3},
+    {q:"Fraud detection is an application of AI in:", options:["Agriculture","Finance","Sports","Construction"], answer:1},
+    {q:"AI in agriculture is used for:", options:["Crop monitoring","Yield prediction","Smart irrigation","All of these"], answer:3},
+    {q:"Chatbots are examples of AI applications in:", options:["Customer service","Agriculture","Mining","Architecture"], answer:0},
+    {q:"AI can help in:", options:["Disaster prediction","Flood monitoring","Disease outbreak detection","All of these"], answer:3},
+    {q:"AI for social good aims to:", options:["Increase profits only","Solve societal problems","Reduce computing power","Eliminate data"], answer:1},
+    {q:"AI can support environmental conservation through:", options:["Wildlife monitoring","Pollution tracking","Climate analysis","All of these"], answer:3}
+  ],
+
+  "Module 2: Intelligent Agents and Logic-Based Thinking": [
+    {q:"An intelligent system is one that:", options:["Stores data only","Performs tasks requiring intelligence","Prints documents","Repairs hardware"], answer:1},
+    {q:"The primary characteristic of an intelligent system is:", options:["Memory size","Learning and reasoning ability","Screen resolution","Network speed"], answer:1},
+    {q:"Which of the following is an intelligent system?", options:["Calculator","AI Chatbot","Keyboard","Mouse"], answer:1},
+    {q:"Intelligent systems use:", options:["Knowledge","Reasoning","Learning","All of these"], answer:3},
+    {q:"Artificial Intelligence is mainly concerned with:", options:["Intelligent behavior","Hardware manufacturing","Networking","Web design"], answer:0},
+    {q:"An agent is anything that:", options:["Perceives and acts","Stores files","Sends emails","Creates databases"], answer:0},
+    {q:"The environment provides:", options:["Percepts","Programs","Algorithms","Compilers"], answer:0},
+    {q:"An intelligent agent acts through:", options:["Sensors and actuators","CPU only","Memory only","Storage devices"], answer:0},
+    {q:"Sensors are used for:", options:["Action","Perception","Storage","Compilation"], answer:1},
+    {q:"Actuators are used for:", options:["Perceiving environment","Performing actions","Storing data","Programming"], answer:1},
+    {q:"A human agent uses:", options:["Eyes and ears as sensors","Hands and legs as actuators","Both a and b","None"], answer:2},
+    {q:"A vacuum-cleaning robot is an example of:", options:["Intelligent Agent","Database","Compiler","OS"], answer:0},
+    {q:"A rational agent always chooses:", options:["Random action","Best possible action","Slowest action","Cheapest action"], answer:1},
+    {q:"PEAS stands for:", options:["Performance, Environment, Actuators, Sensors","Program, Environment, Agent, System","Performance, Evaluation, Agent, Sensor","Process, Environment, Application, System"], answer:0},
+    {q:"Which is NOT an environment type?", options:["Fully Observable","Partially Observable","Deterministic","Recursive"], answer:3},
+    {q:"Rule-based systems make decisions using:", options:["Rules","Random guesses","Images","Hardware"], answer:0},
+    {q:"A typical rule has:", options:["IF-THEN structure","FOR loop","Function call","Database query"], answer:0},
+    {q:"Inference engine is used to:", options:["Apply rules","Create hardware","Store files","Design websites"], answer:0},
+    {q:"Rule-based reasoning belongs to:", options:["Symbolic AI","Neural AI","Genetic AI","Robotics"], answer:0},
+    {q:"Knowledge base stores:", options:["Facts and rules","Images","Hardware","Programs only"], answer:0},
+    {q:"Symbolic AI represents knowledge using:", options:["Symbols","Images","Videos","Signals"], answer:0},
+    {q:"Symbolic AI mainly focuses on:", options:["Logic and reasoning","Networking","Graphics","Animation"], answer:0},
+    {q:"Expert systems are examples of:", options:["Symbolic AI","Computer graphics","Networking","Multimedia"], answer:0},
+    {q:"Symbolic AI uses:", options:["Knowledge representation","Logical reasoning","Rules","All of these"], answer:3},
+    {q:"A proposition is:", options:["A statement with truth value","An image","A variable only","A database"], answer:0},
+    {q:"The truth values in propositional logic are:", options:["0 and 1","True and False","Yes and No","Both a and b"], answer:3},
+    {q:"Symbol for logical AND is:", options:["∧","∨","→","¬"], answer:0},
+    {q:"Symbol for logical OR is:", options:["∨","∧","→","↔"], answer:0},
+    {q:"Negation operator is represented by:", options:["¬","∨","→","∧"], answer:0},
+    {q:"Implication is represented as:", options:["→","∧","¬","∨"], answer:0},
+    {q:"A tautology is:", options:["Always True","Always False","Sometimes True","Unknown"], answer:0},
+    {q:"A contradiction is:", options:["Always False","Always True","Sometimes True","Unknown"], answer:0},
+    {q:"Predicate logic extends:", options:["Propositional logic","Database systems","Networking","Operating systems"], answer:0},
+    {q:"Predicate logic uses:", options:["Predicates","Variables","Quantifiers","All of these"], answer:3},
+    {q:"The symbol ∀ denotes:", options:["Universal quantifier","Existential quantifier","Negation","Implication"], answer:0},
+    {q:"The symbol ∃ denotes:", options:["Universal quantifier","Existential quantifier","OR","AND"], answer:1},
+    {q:'"All students are intelligent" uses:', options:["Universal quantifier","Existential quantifier","Negation","Conjunction"], answer:0},
+    {q:'"There exists a student" uses:', options:["Universal quantifier","Existential quantifier","Implication","Biconditional"], answer:1},
+    {q:"Knowledge Representation is used to:", options:["Store knowledge in machine-understandable form","Store videos","Create databases","Design websites"], answer:0},
+    {q:"Knowledge base contains:", options:["Facts","Rules","Knowledge","All of these"], answer:3},
+    {q:"Semantic Networks are used in:", options:["Knowledge Representation","Networking","Cryptography","Graphics"], answer:0},
+    {q:"Frames are:", options:["Knowledge representation structures","Database tables","Images","Networks"], answer:0},
+    {q:"Inference means:", options:["Deriving new knowledge","Storing data","Formatting disks","Programming"], answer:0},
+    {q:"Forward Chaining is:", options:["Data-driven reasoning","Goal-driven reasoning","Network routing","Sorting"], answer:0},
+    {q:"Backward Chaining is:", options:["Goal-driven reasoning","Data-driven reasoning","Searching","Sorting"], answer:0},
+    {q:"Expert systems commonly use:", options:["Inference Engine","Printer","Scanner","Router"], answer:0}
+  ],
+
+  "Module 3: Overview of AI Branches and Perception": [
+    {q:"Machine Learning is a subset of:", options:["Networking","Artificial Intelligence","Operating System","Compiler Design"], answer:1},
+    {q:"Machine Learning enables computers to:", options:["Learn from data","Assemble hardware","Design circuits","Manage networks"], answer:0},
+    {q:"Which of the following is a Machine Learning application?", options:["Spam detection","Weather prediction","Recommendation systems","All of these"], answer:3},
+    {q:"Machine Learning mainly focuses on:", options:["Learning patterns from data","Hardware manufacturing","Networking","Storage management"], answer:0},
+    {q:"The three major types of Machine Learning are:", options:["Supervised, Unsupervised, Reinforcement","Static, Dynamic, Hybrid","Logical, Symbolic, Numerical","None"], answer:0},
+    {q:"Deep Learning is a subset of:", options:["Database Systems","Machine Learning","Operating Systems","Networking"], answer:1},
+    {q:"Deep Learning is inspired by:", options:["Human Brain","Calculator","Database","CPU"], answer:0},
+    {q:"Deep Learning uses:", options:["Artificial Neural Networks","Routers","Switches","Databases"], answer:0},
+    {q:"Which of the following is a Deep Learning application?", options:["Face Recognition","Speech Recognition","Image Classification","All of these"], answer:3},
+    {q:"Deep Learning generally requires:", options:["Large amounts of data","Small memory","No training","No data"], answer:0},
+    {q:"NLP stands for:", options:["Natural Language Processing","Network Language Protocol","Natural Learning Program","Neural Logic Processing"], answer:0},
+    {q:"NLP enables computers to:", options:["Understand human language","Manufacture hardware","Repair systems","Create processors"], answer:0},
+    {q:"Which is an NLP application?", options:["Machine Translation","Chatbots","Sentiment Analysis","All of these"], answer:3},
+    {q:"Google Translate uses:", options:["NLP","Robotics","Fuzzy Logic","Evolutionary Algorithms"], answer:0},
+    {q:"Speech-to-text systems are examples of:", options:["NLP","Computer Vision","Networking","Robotics"], answer:0},
+    {q:"Computer Vision deals with:", options:["Understanding images and videos","Text processing","Database management","Software testing"], answer:0},
+    {q:"Face detection is an application of:", options:["Computer Vision","NLP","Fuzzy Logic","Planning"], answer:0},
+    {q:"Self-driving cars use:", options:["Computer Vision","NLP only","Compiler Design","Networking"], answer:0},
+    {q:"Image classification belongs to:", options:["Computer Vision","Database Systems","Operating Systems","Networking"], answer:0},
+    {q:"OCR stands for:", options:["Optical Character Recognition","Online Character Reading","Optical Code Retrieval","Online Code Recognition"], answer:0},
+    {q:"An Expert System is designed to:", options:["Mimic human expert decision making","Replace databases","Design hardware","Manage networks"], answer:0},
+    {q:"The main components of an Expert System are:", options:["Knowledge Base and Inference Engine","CPU and RAM","Keyboard and Mouse","Router and Switch"], answer:0},
+    {q:"MYCIN is a famous:", options:["Expert System","Programming Language","Operating System","Compiler"], answer:0},
+    {q:"Expert Systems belong to:", options:["Symbolic AI","Networking","Multimedia","Graphics"], answer:0},
+    {q:"Fuzzy Logic was introduced by:", options:["Lotfi Zadeh","Alan Turing","John McCarthy","Marvin Minsky"], answer:0},
+    {q:"Fuzzy Logic deals with:", options:["Partial truth","Exact truth only","Hardware design","Databases"], answer:0},
+    {q:"In Fuzzy Logic, truth values lie between:", options:["0 and 1","0 and 10","1 and 100","10 and 100"], answer:0},
+    {q:"Fuzzy Logic is useful when:", options:["Information is uncertain","Information is exact","No data exists","Hardware fails"], answer:0},
+    {q:"Evolutionary Algorithms are inspired by:", options:["Biological Evolution","Databases","Networking","Programming Languages"], answer:0},
+    {q:"Genetic Algorithms use:", options:["Selection","Crossover","Mutation","All of these"], answer:3},
+    {q:"The process of combining parent solutions is called:", options:["Crossover","Mutation","Selection","Evaluation"], answer:0},
+    {q:"Random changes introduced into offspring are called:", options:["Mutation","Selection","Crossover","Reproduction"], answer:0},
+    {q:"Reinforcement Learning learns through:", options:["Rewards and penalties","Databases","Compilers","Networking"], answer:0},
+    {q:"The learner in Reinforcement Learning is called:", options:["Agent","Compiler","Server","Router"], answer:0},
+    {q:"Reinforcement Learning is commonly used in:", options:["Game Playing","Robotics","Autonomous Systems","All of these"], answer:3},
+    {q:"The goal of Reinforcement Learning is:", options:["Maximize cumulative reward","Minimize storage","Increase hardware","Reduce memory"], answer:0},
+    {q:"Planning involves:", options:["Deciding actions to achieve goals","Designing hardware","Creating databases","Installing software"], answer:0},
+    {q:"Scheduling refers to:", options:["Allocation of resources over time","Data storage","Network routing","Programming"], answer:0},
+    {q:"Which AI branch is used in airline scheduling?", options:["Planning and Scheduling","NLP","Computer Vision","Fuzzy Logic"], answer:0},
+    {q:"Human-AI Collaboration means:", options:["Humans and AI working together","AI replacing all humans","Humans controlling databases","Robots replacing computers"], answer:0},
+    {q:"Human-AI collaboration improves:", options:["Productivity","Decision-making","Efficiency","All of these"], answer:3},
+    {q:"AI is best viewed as:", options:["A tool assisting humans","A replacement for all humans","A networking device","A database"], answer:0},
+    {q:"AI-assisted medical diagnosis is an example of:", options:["Human-AI Collaboration","Networking","Compiler Design","Database Systems"], answer:0},
+    {q:"Which field benefits from Human-AI Collaboration?", options:["Education","Healthcare","Industry","All of these"], answer:3},
+    {q:"The future of AI emphasizes:", options:["Collaboration with humans","Human elimination","No human involvement","Hardware manufacturing"], answer:0}
+  ],
+
+  "Module 4: Basics of Machine Learning": [
+    {q:"Machine Learning is a subset of:", options:["Operating System","Artificial Intelligence","Compiler Design","Database Management"], answer:1},
+    {q:"Machine Learning enables computers to:", options:["Learn from data","Manufacture hardware","Assemble computers","Manage networks"], answer:0},
+    {q:"The main objective of Machine Learning is:", options:["Increase memory","Learn patterns from data","Design CPUs","Build databases"], answer:1},
+    {q:"Which of the following is an ML application?", options:["Spam Detection","Recommendation System","Face Recognition","All of these"], answer:3},
+    {q:"Machine Learning improves performance through:", options:["Experience","Data","Learning","All of these"], answer:3},
+    {q:"AI is a broader field than:", options:["Deep Learning","Machine Learning","Networking","Cloud Computing"], answer:1},
+    {q:"Machine Learning is mainly concerned with:", options:["Learning from data","Building hardware","Network routing","Software testing"], answer:0},
+    {q:"Which statement is correct?", options:["AI = ML","ML is a subset of AI","AI is a subset of ML","AI and ML are unrelated"], answer:1},
+    {q:"AI focuses on:", options:["Intelligent behavior","Learning only","Databases only","Programming only"], answer:0},
+    {q:"Which technology allows systems to improve automatically?", options:["Networking","Machine Learning","Operating System","Compiler"], answer:1},
+    {q:"Supervised Learning uses:", options:["Labeled data","Unlabeled data","Random data","No data"], answer:0},
+    {q:"Unsupervised Learning uses:", options:["Labeled data","Unlabeled data","Structured labels","Rules"], answer:1},
+    {q:"Classification is generally associated with:", options:["Supervised Learning","Unsupervised Learning","Reinforcement Learning","Fuzzy Logic"], answer:0},
+    {q:"Clustering is a task of:", options:["Supervised Learning","Unsupervised Learning","Deep Learning","Expert Systems"], answer:1},
+    {q:"Which is an example of supervised learning?", options:["Email Spam Detection","Customer Segmentation","Clustering","Pattern Discovery"], answer:0},
+    {q:"A collection of data used for ML is called:", options:["Dataset","Network","Database Server","Compiler"], answer:0},
+    {q:"Features are:", options:["Output values","Input variables","Predictions","Errors"], answer:1},
+    {q:"Labels represent:", options:["Inputs","Outputs/Targets","Features","Records"], answer:1},
+    {q:"In house price prediction, house size is:", options:["Label","Feature","Dataset","Prediction"], answer:1},
+    {q:"In house price prediction, price is:", options:["Feature","Input","Label","Attribute"], answer:2},
+    {q:"An ML model is trained using:", options:["Data","Hardware","Routers","Networks"], answer:0},
+    {q:"After training, a model is used for:", options:["Prediction","Formatting","Compilation","Networking"], answer:0},
+    {q:"Prediction is:", options:["Estimated output","Input value","Feature value","Dataset"], answer:0},
+    {q:"Training data is used to:", options:["Build the model","Store results","Delete records","Format data"], answer:0},
+    {q:"Testing data is used to:", options:["Evaluate performance","Create features","Build labels","Train the model"], answer:0},
+    {q:"Netflix recommendations use:", options:["Machine Learning","Compiler Design","Networking","Database Tuning"], answer:0},
+    {q:"Face Recognition is an example of:", options:["Machine Learning","Operating System","Networking","Compiler"], answer:0},
+    {q:"Fraud Detection is used in:", options:["Finance","Agriculture","Sports","Education"], answer:0},
+    {q:"Speech Recognition is an application of:", options:["Machine Learning","Networking","Database","Compiler"], answer:0},
+    {q:"Medical diagnosis systems often use:", options:["Machine Learning","Hardware","Routers","Switches"], answer:0},
+    {q:"Decision Tree is primarily used for:", options:["Decision Making","Networking","Compilation","Storage"], answer:0},
+    {q:"Decision Trees resemble:", options:["Tree Structure","Table Structure","Circular Structure","Grid Structure"], answer:0},
+    {q:"Internal nodes of a Decision Tree represent:", options:["Decisions/Tests","Labels","Datasets","Predictions"], answer:0},
+    {q:"Leaf nodes represent:", options:["Final outcomes","Features","Inputs","Errors"], answer:0},
+    {q:"Decision Trees are useful because they are:", options:["Easy to interpret","Invisible","Random","Complex"], answer:0}
+  ],
+
+  "Module 5: Applications and Ethics of AI": [
+    {q:"Robotics combined with AI helps machines:", options:["Sleep","Perform intelligent tasks","Eat food","Store files"], answer:1},
+    {q:"Industrial robots are mainly used for:", options:["Entertainment","Manufacturing automation","Agriculture only","Sports"], answer:1},
+    {q:"AI-enabled robots can:", options:["Learn from data","Adapt to environments","Make decisions","All of these"], answer:3},
+    {q:"Which is an example of robotic automation?", options:["Automated assembly line","Calculator","Printer","Keyboard"], answer:0},
+    {q:"AI robots are widely used in:", options:["Manufacturing","Healthcare","Warehouses","All of these"], answer:3},
+    {q:"Which is an AI-enabled smart application?", options:["Siri","Alexa","Google Assistant","All of these"], answer:3},
+    {q:"Smart assistants mainly use:", options:["AI","NLP","Speech Recognition","All of these"], answer:3},
+    {q:"Recommendation systems are used by:", options:["Netflix","Amazon","YouTube","All of these"], answer:3},
+    {q:"Smart home devices use:", options:["Artificial Intelligence","Sensors","Automation","All of these"], answer:3},
+    {q:"Chatbots are primarily used for:", options:["Customer support","Farming","Manufacturing","Construction"], answer:0},
+    {q:"Industry 4.0 refers to:", options:["First Industrial Revolution","Digital transformation of industries","Agriculture revolution","Manual production"], answer:1},
+    {q:"Which technology is strongly associated with Industry 4.0?", options:["AI","IoT","Automation","All of these"], answer:3},
+    {q:"Smart factories use:", options:["AI","Sensors","Automation","All of these"], answer:3},
+    {q:"Intelligent systems are designed to:", options:["Analyze data","Make decisions","Solve problems","All of these"], answer:3},
+    {q:"Predictive maintenance is commonly used in:", options:["Industry 4.0","Cooking","Sports","Banking"], answer:0},
+    {q:"AI is used in healthcare for:", options:["Disease diagnosis","Medical imaging","Drug discovery","All of these"], answer:3},
+    {q:"AI can assist doctors by:", options:["Analyzing reports","Predicting diseases","Supporting diagnosis","All of these"], answer:3},
+    {q:"AI-based systems improve:", options:["Accuracy","Speed","Decision support","All of these"], answer:3},
+    {q:"AI in agriculture helps in:", options:["Crop monitoring","Yield prediction","Smart irrigation","All of these"], answer:3},
+    {q:"Precision farming uses:", options:["AI","Sensors","Data analytics","All of these"], answer:3},
+    {q:"Autonomous vehicles use:", options:["Artificial Intelligence","Sensors","Computer Vision","All of these"], answer:3},
+    {q:"AI improves transportation through:", options:["Route optimization","Traffic prediction","Self-driving technology","All of these"], answer:3},
+    {q:"AI in education supports:", options:["Personalized learning","Intelligent tutoring","Automated assessment","All of these"], answer:3},
+    {q:"Adaptive learning systems adjust according to:", options:["Student performance","Weather","Hardware","Network speed"], answer:0},
+    {q:"Human-AI collaboration combines:", options:["Human creativity","AI efficiency","Decision support","All of these"], answer:3},
+    {q:"Humans contribute:", options:["Creativity","Ethics","Judgment","All of these"], answer:3},
+    {q:"AI contributes:", options:["Speed","Pattern recognition","Data analysis","All of these"], answer:3},
+    {q:"AI bias refers to:", options:["Fair decision-making","Unfair outcomes","Faster processing","Better accuracy"], answer:1},
+    {q:"Fairness in AI means:", options:["Equal treatment","No discrimination","Ethical decisions","All of these"], answer:3},
+    {q:"Privacy concerns arise when:", options:["Personal data is collected","Data is shared improperly","Data is misused","All of these"], answer:3},
+    {q:"Ethical AI should be:", options:["Transparent","Fair","Accountable","All of these"], answer:3},
+    {q:"Which is NOT an ethical issue?", options:["Bias","Privacy","Fairness","Keyboard layout"], answer:3},
+    {q:"Which is an AI-related career?", options:["Data Scientist","ML Engineer","AI Researcher","All of these"], answer:3},
+    {q:"AI professionals require knowledge of:", options:["Programming","Mathematics","Data Analysis","All of these"], answer:3},
+    {q:"AI is expected to:", options:["Create new jobs","Transform industries","Increase automation","All of these"], answer:3}
+  ]
+};
+
+/* ===================== STATE & LOGIC ===================== */
+let currentModule = null;
+let answered = {};     // {questionIndex: true}
+let score = 0;
+
+const moduleSelect = document.getElementById('moduleSelect');
+const quizContainer = document.getElementById('quizContainer');
+const emptyState = document.getElementById('emptyState');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const resetBtn = document.getElementById('resetBtn');
+const totalBadge = document.getElementById('totalBadge');
+
+// populate dropdown + total badge
+let totalQ = 0;
+Object.keys(quizData).forEach(mod => {
+  const opt = document.createElement('option');
+  opt.value = mod;
+  opt.textContent = `${mod} (${quizData[mod].length} Qs)`;
+  moduleSelect.appendChild(opt);
+  totalQ += quizData[mod].length;
+});
+totalBadge.textContent = `${totalQ} questions / ${Object.keys(quizData).length} modules`;
+
+function letter(i){ return ['A','B','C','D'][i]; }
+
+function renderModule(modName){
+  currentModule = modName;
+  answered = {};
+  score = 0;
+  updateScore();
+  quizContainer.innerHTML = '';
+
+  if(!modName){
+    emptyState.style.display = 'block';
+    return;
+  }
+  emptyState.style.display = 'none';
+
+  const questions = quizData[modName];
+  questions.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.dataset.qidx = idx;
+
+    const numEl = document.createElement('div');
+    numEl.className = 'q-num';
+    numEl.textContent = `QUESTION ${idx + 1} / ${questions.length}`;
+    card.appendChild(numEl);
+
+    const textEl = document.createElement('div');
+    textEl.className = 'q-text';
+    textEl.textContent = item.q;
+    card.appendChild(textEl);
+
+    const optsWrap = document.createElement('div');
+    optsWrap.className = 'options';
+
+    item.options.forEach((optText, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt';
+      btn.innerHTML = `<span class="tag">${letter(oi)}</span><span>${optText}</span>`;
+      btn.addEventListener('click', () => handleAnswer(idx, oi, card));
+      optsWrap.appendChild(btn);
+    });
+
+    card.appendChild(optsWrap);
+
+    const fb = document.createElement('div');
+    fb.className = 'feedback';
+    fb.style.display = 'none';
+    fb.dataset.role = 'feedback';
+    card.appendChild(fb);
+
+    quizContainer.appendChild(card);
+  });
+}
+
+function handleAnswer(qIdx, chosenIdx, card){
+  if(answered[qIdx]) return; // lock: no re-answering
+  answered[qIdx] = true;
+
+  const item = quizData[currentModule][qIdx];
+  const correctIdx = item.answer;
+  const isCorrect = chosenIdx === correctIdx;
+
+  if(isCorrect) score++;
+  updateScore();
+
+  const optButtons = card.querySelectorAll('.opt');
+  optButtons.forEach((btn, oi) => {
+    btn.disabled = true;
+    if(oi === chosenIdx && isCorrect){
+      btn.classList.add('selected-correct');
+    } else if(oi === chosenIdx && !isCorrect){
+      btn.classList.add('selected-wrong');
+    }
+    if(oi === correctIdx){
+      btn.classList.add('reveal-correct');
+    }
+  });
+
+  const fb = card.querySelector('[data-role="feedback"]');
+  fb.style.display = 'block';
+  fb.className = isCorrect ? 'feedback' : 'feedback wrong';
+  fb.textContent = isCorrect
+    ? `Correct — answer is ${letter(correctIdx)}. ${item.options[correctIdx]}`
+    : `Wrong. Correct answer: ${letter(correctIdx)}. ${item.options[correctIdx]}`;
+}
+
+function updateScore(){
+  const total = currentModule ? quizData[currentModule].length : 0;
+  scoreDisplay.textContent = `Score: ${score} / ${total}`;
+}
+
+moduleSelect.addEventListener('change', (e) => {
+  renderModule(e.target.value);
+});
+
+resetBtn.addEventListener('click', () => {
+  if(currentModule){
+    renderModule(currentModule);
+  }
+});
+</script>
+</body>
+</html>
